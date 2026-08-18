@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node \"C:\\\\Users\\\\impor\\\\.claude\\\\skills\\\\impeccable\\\\scripts\\\\context.mjs\")",
+      "Bash(npm run *)",
+      "Bash(powershell -Command \"Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue | Select-Object -Property LocalPort,State,OwningProcess\")",
+      "Bash(powershell -Command \"taskkill /PID 2000 /F\")",
+      "WebSearch",
+      "WebFetch(domain:www.pexels.com)",
+      "Bash(curl -sL -o \"penal.jpg\" \"https://images.pexels.com/photos/34817075/pexels-photo-34817075.jpeg?cs=srgb&dl=pexels-khezez-34817075.jpg&fm=jpg&w=1200\")",
+      "Bash(curl -sL -o \"civil.jpg\" \"https://images.pexels.com/photos/8152751/pexels-photo-8152751.jpeg?cs=srgb&dl=pexels-pavel-danilyuk-8152751.jpg&fm=jpg&w=1200\")",
+      "Bash(curl -sL -o \"laboral.jpg\" \"https://images.pexels.com/photos/7644004/pexels-photo-7644004.jpeg?w=1200\")",
+      "Bash(curl -sL -o \"societario.jpg\" \"https://images.pexels.com/photos/36765715/pexels-photo-36765715.jpeg?cs=srgb&dl=pexels-silverkblack-36765715.jpg&fm=jpg&w=1200\")",
+      "Bash(curl -sL -o \"economicos.jpg\" \"https://images.pexels.com/photos/5240547/pexels-photo-5240547.jpeg?cs=srgb&dl=pexels-anete-lusina-5240547.jpg&fm=jpg&w=1200\")",
+      "Bash(ls \"C:\\\\Users\\\\impor\\\\.claude\\\\skills\" 2>/dev/null)",
+      "Bash(curl -sL -o \"certificaciones.jpg\" \"https://images.pexels.com/photos/8112185/pexels-photo-8112185.jpeg?cs=srgb&dl=pexels-pavel-danilyuk-8112185.jpg&fm=jpg&w=1200\")",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ]
+  }
+}
