@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { google } from "googleapis";
 import { consultationSchema } from "@/lib/validation";
 import { siteConfig } from "@/lib/site-config";
 
@@ -10,6 +11,60 @@ function escapeHtml(input: string) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+type ConsultationRecord = {
+  name: string;
+  city: string;
+  phone: string;
+  email: string;
+  area: string;
+  detail: string;
+  sourceLabel: string;
+};
+
+async function saveToSheet(data: ConsultationRecord) {
+  const spreadsheetId = process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
+  const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+  const rawPrivateKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;
+
+  if (!spreadsheetId || !clientEmail || !rawPrivateKey) {
+    // TODO: configurar GOOGLE_SHEETS_SPREADSHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL y
+    // GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY para guardar cada consulta en Google Sheets (ver README).
+    return;
+  }
+
+  try {
+    const auth = new google.auth.JWT({
+      email: clientEmail,
+      // El valor pegado en Vercel suele traer "\n" literal en vez de saltos de línea reales.
+      key: rawPrivateKey.replace(/\\n/g, "\n"),
+      scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+    });
+    const sheets = google.sheets({ version: "v4", auth });
+
+    await sheets.spreadsheets.values.append({
+      spreadsheetId,
+      range: "A:H",
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values: [
+          [
+            new Date().toISOString(),
+            data.sourceLabel,
+            data.name,
+            data.city,
+            data.phone,
+            data.email,
+            data.area,
+            data.detail,
+          ],
+        ],
+      },
+    });
+  } catch (err) {
+    console.error("[consultation] No se pudo guardar en Google Sheets:", err);
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -31,6 +86,10 @@ export async function POST(req: NextRequest) {
   const { name, city, phone, email, area, detail, source } = parsed.data;
   const sourceLabel =
     source === "whatsapp-banner" ? "Banner WhatsApp (Consulta Gratuita)" : "Formulario de Contacto";
+
+  // Se guarda en Google Sheets sin importar si el correo se envía o falla — la hoja es
+  // el registro de respaldo de cada consulta recibida.
+  await saveToSheet({ name, city, phone, email, area, detail, sourceLabel });
 
   const apiKey = process.env.RESEND_API_KEY;
   const toEmail = process.env.CONTACT_EMAIL || siteConfig.email;
@@ -88,7 +147,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // TODO (opcional): guardar también la consulta en una base de datos o Google Sheet.
   // TODO (opcional): disparar notificación automática por WhatsApp vía Make/Zapier/n8n.
 
   return NextResponse.json({ ok: true, delivered: true });
