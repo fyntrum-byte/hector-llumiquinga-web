@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: "Héctor Llumiquinga",
   role: "Abogado Defensor Privado",
-  email: "hectoralexander14@hotmail.com",
+  email: "info@hectorllumiquinga.lat",
   phoneDisplay: "+593 99 593 2136",
   whatsappNumber: "593995932136",
   location: "Sangolquí, Rumiñahui — Ecuador",
